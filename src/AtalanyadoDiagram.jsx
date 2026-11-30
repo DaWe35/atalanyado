@@ -13,27 +13,21 @@ export default function AtalanyadoDiagram() {
   };
   
   const jelenlegiEv = getJelenlegiEv();
-  const jelenlegiEvKoltsegHanyad = jelenlegiEv === 2025 ? 40 : (jelenlegiEv === 2026 ? 45 : 50);
+  const jelenlegiEvKoltsegHanyad = jelenlegiEv === 2025 ? 40 : 45;
   
   const [eves_bevetel, setEvesBevetel] = useState(10000000);
   const [jogviszony, setJogviszony] = useState('fofoglalkozu_min'); // fofoglalkozu_min, fofoglalkozu_gar, mellek, kiegeszito
   const [ev, setEv] = useState(jelenlegiEv); // 2025, 2026, 2027
   const [koltseg_hanyad, setKoltsegHanyad] = useState(jelenlegiEvKoltsegHanyad);
   
-  // 2027-ben a hatályos általános hányad 50%, a 45% a T/927. javaslat szerint választható.
-  const getKoltsegHanyadok = (ev) => {
-    if (ev === 2025) return [40, 80, 90];
-    if (ev === 2026) return [45, 80, 90];
-    return [50, 45, 80, 90];
-  };
+  // A 2027-re tervezett 50%-os általános hányad nem lép hatályba (2026. évi LXXX. törvény 126. §).
+  const getKoltsegHanyadok = (ev) => (ev === 2025 ? [40, 80, 90] : [45, 80, 90]);
 
-  const alapKoltsegHanyad = (ev) => (ev === 2025 ? 40 : ev === 2026 ? 45 : 50);
+  const alapKoltsegHanyad = (ev) => (ev === 2025 ? 40 : 45);
 
   const koltsegHanyadLabel = (hanyad) => {
     if (hanyad === 80) return '80% (szolg.)';
     if (hanyad === 90) return '90% (kisker.)';
-    if (ev === 2027 && hanyad === 50) return '50% (hatályos)';
-    if (ev === 2027 && hanyad === 45) return '45% (javaslat)';
     return `${hanyad}%`;
   };
   
@@ -80,8 +74,8 @@ export default function AtalanyadoDiagram() {
   const AFA_LIMIT_2026 = 20000000;
   const AFA_LIMIT_2027 = 22000000;
 
-  // Kamarai hozzájárulás: fix éves 5000 HUF
-  const KAMARAI_HOZZAJARULAS = 5000;
+  // Kamarai hozzájárulás 2027. január 1-jétől megszűnt (2026. évi LXXXIII. törvény).
+  const KAMARAI_HOZZAJARULAS = ev >= 2027 ? 0 : 5000;
   
   // Évtől függő értékek
   const MINIMÁLBÉR = useMemo(() => 
@@ -654,7 +648,7 @@ export default function AtalanyadoDiagram() {
 
       {ev === 2027 && (
         <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-3 mb-6">
-          ⚠️ <strong>Figyelem:</strong> A 2027-es minimálbér (347 000 Ft) és a garantált bérminimum (396 000 Ft) a 2026. november 19-i megállapodás szerinti összeg, a rendelet még nincs kihirdetve. Az adómentes keret és a bevételi plafon ebből számol. Az általános költséghányad a hatályos törvény szerint 50%. A T/927. javaslat 45%-on tartaná; ez a költséghányad listában a „45% (javaslat)” sor.
+          ⚠️ <strong>Figyelem:</strong> A 2027-es minimálbér (347 000 Ft) és a garantált bérminimum (396 000 Ft) a 2026. november 19-i megállapodás szerinti összeg, a rendelet még nincs kihirdetve. Az adómentes keret és a bevételi plafon ebből számol.
         </p>
       )}
 
@@ -871,7 +865,7 @@ export default function AtalanyadoDiagram() {
         </div>
 
         <div className="p-2 bg-blue-50 rounded border border-blue-300">
-          <div className="text-xs text-slate-600 mb-0.5">Kamarai hozzájárulás</div>
+          <div className="text-xs text-slate-600 mb-0.5">Kamarai hozzájárulás{ev >= 2027 ? ' (megszűnt)' : ''}</div>
           <div className="text-sm font-bold text-blue-700">{formatCurrency(KAMARAI_HOZZAJARULAS)}</div>
         </div>
 
@@ -1062,6 +1056,7 @@ export default function AtalanyadoDiagram() {
             <li>• <strong>ÁFA-mentes keret:</strong> {formatCurrency(AFA_LIMIT)} (arányosítva: {formatCurrency(aranyositott_afa_limit)})</li>
             <li>• <strong>Bevételi limit ({koltseg_hanyad}%):</strong> {formatCurrency(MAX_BEVETEL)}/év</li>
             <li>• <strong>SZOCHO minimum:</strong> {ev === 2025 ? '112,5%' : '100%'} ({ev === 2025 ? '2025-ben még 112,5%-os szorzó' : '2026-tól megszűnt a 112,5%-os szorzó'})</li>
+            <li>• <strong>Kamarai hozzájárulás:</strong> {ev >= 2027 ? '0 Ft, 2027. január 1-jétől megszűnt' : `${formatCurrency(KAMARAI_HOZZAJARULAS)}/év`}</li>
           </ul>
           
           <p className="mt-4"><strong>Jogviszony típusok:</strong></p>
@@ -1075,8 +1070,7 @@ export default function AtalanyadoDiagram() {
           <p className="mt-3"><strong>Költséghányad értékek:</strong></p>
           <ul className="ml-4 space-y-1">
             <li>• <strong>40%:</strong> Általános tevékenységek (2025)</li>
-            <li>• <strong>45%:</strong> Általános tevékenységek (2026)</li>
-            <li>• <strong>50%:</strong> Általános tevékenységek a hatályos törvény szerint 2027-től. Ugyanebben az évben a „45% (javaslat)” a T/927. szerinti számítás, még nincs kihirdetve.</li>
+            <li>• <strong>45%:</strong> Általános tevékenységek 2026-tól. A 2027-re tervezett 50%-os emelés nem lép hatályba.</li>
             <li>• <strong>80%:</strong> A törvényben felsorolt tevékenységek (javítás, személyszállítás stb.)</li>
             <li>• <strong>90%:</strong> Kizárólag kiskereskedelem</li>
           </ul>
